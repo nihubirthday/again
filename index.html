@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Special Delivery</title>
-  <!-- Leaflet Map CSS -->
+  <title>Special Surprise Delivery</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap');
 
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
+      font-family: 'Poppins', 'Hind Siliguri', sans-serif;
     }
 
     body {
       min-height: 100vh;
-      background: linear-gradient(135deg, #1a0b2e 0%, #3b0d3c 50%, #6b1448 100%);
-      overflow: hidden;
+      background: linear-gradient(135deg, #160726 0%, #340b38 50%, #611243 100%);
+      overflow-x: hidden;
+      overflow-y: auto;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -27,77 +27,141 @@
       position: relative;
     }
 
-    /* Background floating hearts */
-    .bg-particles {
+    /* ================= STAGE 1: TRUCK, BRAKE, DEPART & FLOATING BALLOON ================= */
+    #delivery-stage {
       position: fixed;
       inset: 0;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* ================= STAGE 1: TRUCK & HEART DELIVERY ================= */
-    #delivery-stage {
-      position: relative;
-      width: 100%;
+      width: 100vw;
       height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      overflow: hidden;
       z-index: 10;
     }
 
-    .truck-wrapper {
-      position: relative;
+    /* Combined Vehicle + Balloon moving in from left to center */
+    .convoy-group {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(-120vw, -50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      animation: driveIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: convoyArriveBrake 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes driveIn {
+    /* Arrives at center (left: 50%, translateX(-50%)) and stops with a brake jolt */
+    @keyframes convoyArriveBrake {
       0% {
-        transform: translateX(-120vw);
+        transform: translate(-120vw, -50%);
       }
-      75% {
-        transform: translateX(15px);
+      72% {
+        transform: translate(calc(50vw - 50% + 18px), -50%);
+      }
+      85% {
+        transform: translate(calc(50vw - 50% - 8px), -50%);
       }
       100% {
-        transform: translateX(0);
+        transform: translate(calc(50vw - 50%), -50%);
       }
     }
 
-    /* Giant Heart Balloon */
-    .heart-gift-container {
+    /* Balloon mounted on truck cargo bed */
+    .mounted-balloon-slot {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: -18px;
-      z-index: 5;
-      animation: floatHeart 2.5s ease-in-out infinite;
+      margin-bottom: -14px;
+      z-index: 6;
+      transform-origin: bottom center;
+      animation: windAndBrakeSway 2.5s ease-in-out forwards;
     }
 
-    @keyframes floatHeart {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-12px) rotate(2deg); }
+    /* Wind sway while driving + forward jolt when braking at ~72% */
+    @keyframes windAndBrakeSway {
+      0% {
+        transform: rotate(-8deg) translateX(0);
+      }
+      25% {
+        transform: rotate(6deg) translateX(0);
+      }
+      50% {
+        transform: rotate(-7deg) translateX(0);
+      }
+      72% {
+        transform: rotate(22deg) translateX(12px);
+      }
+      86% {
+        transform: rotate(-12deg) translateX(-5px);
+      }
+      100% {
+        transform: rotate(0deg) translateX(0);
+      }
+    }
+
+    /* Truck SVG & Road */
+    .truck-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s ease;
+    }
+
+    .truck-depart {
+      transform: translateX(130vw) !important;
+      opacity: 0;
+    }
+
+    .truck-svg {
+      width: 270px;
+      height: auto;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+    }
+
+    .road-line {
+      width: 310px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      margin-top: -6px;
+    }
+
+    /* Standalone Center Heart Balloon after truck leaves */
+    .solo-balloon-stage {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      flex-direction: column;
+      align-items: center;
+      z-index: 15;
+      animation: gentleHover 2.8s ease-in-out infinite;
+    }
+
+    @keyframes gentleHover {
+      0%, 100% {
+        transform: translate(-50%, calc(-50% - 6px));
+      }
+      50% {
+        transform: translate(-50%, calc(-50% + 8px));
+      }
     }
 
     .giant-heart {
-      width: 160px;
-      height: 145px;
+      width: 165px;
+      height: 150px;
       position: relative;
-      filter: drop-shadow(0 15px 25px rgba(255, 42, 109, 0.6));
-      transition: transform 0.2s ease;
+      filter: drop-shadow(0 16px 28px rgba(255, 42, 109, 0.65));
     }
 
-    /* Gift Ribbon Bow on Heart */
     .ribbon-cross-v {
       position: absolute;
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
       width: 16px;
-      height: 118px;
+      height: 120px;
       background: linear-gradient(90deg, #ffd700, #ffae00, #ffd700);
       border-radius: 4px;
       z-index: 2;
@@ -106,9 +170,9 @@
 
     .ribbon-cross-h {
       position: absolute;
-      top: 52px;
+      top: 54px;
       left: 14px;
-      width: 132px;
+      width: 137px;
       height: 16px;
       background: linear-gradient(180deg, #ffd700, #ffae00, #ffd700);
       border-radius: 4px;
@@ -123,24 +187,34 @@
       transform: translateX(-50%);
       font-size: 34px;
       z-index: 3;
-      filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
       pointer-events: none;
     }
 
-    /* Pullable Ribbon String */
+    /* Pullable Ribbon swaying in the breeze */
     .pull-ribbon-area {
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
       user-select: none;
-      margin-top: -10px;
-      z-index: 15;
+      margin-top: -8px;
+      transform-origin: top center;
+      animation: ribbonBreeze 2.2s ease-in-out infinite;
+      z-index: 20;
+    }
+
+    @keyframes ribbonBreeze {
+      0%, 100% {
+        transform: rotate(-9deg);
+      }
+      50% {
+        transform: rotate(10deg);
+      }
     }
 
     .ribbon-string {
       width: 5px;
-      height: 65px;
+      height: 75px;
       background: repeating-linear-gradient(
         45deg,
         #ffd700,
@@ -159,46 +233,24 @@
       font-size: 13px;
       padding: 8px 16px;
       border-radius: 25px;
-      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5);
-      animation: pulseTag 1.3s infinite;
+      box-shadow: 0 6px 16px rgba(255, 215, 0, 0.5);
       border: 2px solid #fff;
-      text-align: center;
+      white-space: nowrap;
     }
 
     .pull-ribbon-area:hover .ribbon-string,
     .pull-ribbon-area:active .ribbon-string {
-      height: 95px;
+      height: 105px;
     }
 
-    @keyframes pulseTag {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
-
-    /* Truck SVG Styling */
-    .truck-svg {
-      width: 280px;
-      height: auto;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
-    }
-
-    .road-line {
-      width: 320px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.25);
-      border-radius: 10px;
-      margin-top: -6px;
-    }
-
-    /* Balloon Burst Animation */
     .burst-pop {
       animation: popOut 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards !important;
     }
 
     @keyframes popOut {
-      0% { transform: scale(1); opacity: 1; }
-      40% { transform: scale(1.38); opacity: 0.9; }
-      100% { transform: scale(0); opacity: 0; }
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      40% { transform: translate(-50%, -50%) scale(1.38); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
     }
 
     .confetti-piece {
@@ -207,14 +259,14 @@
       height: 12px;
       border-radius: 50%;
       pointer-events: none;
-      z-index: 30;
+      z-index: 35;
     }
 
     /* ================= STAGE 2: LOGIN CARD ================= */
     #login-stage {
       display: none;
       position: relative;
-      z-index: 20;
+      z-index: 25;
       width: 90%;
       max-width: 390px;
       background: rgba(255, 255, 255, 0.12);
@@ -233,25 +285,13 @@
     }
 
     @keyframes cardReveal {
-      0% {
-        opacity: 0;
-        transform: scale(0.5) translateY(40px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      0% { opacity: 0; transform: scale(0.5) translateY(40px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .login-icon {
       font-size: 42px;
       margin-bottom: 8px;
-      animation: bounceSlow 2s infinite;
-    }
-
-    @keyframes bounceSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
     }
 
     #login-stage h2 {
@@ -291,7 +331,6 @@
       color: #fff;
       font-size: 15px;
       outline: none;
-      transition: border-color 0.3s, box-shadow 0.3s;
     }
 
     .input-group input:focus {
@@ -311,17 +350,6 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(255, 42, 109, 0.45);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .login-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(255, 42, 109, 0.6);
-    }
-
-    .login-btn:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
     }
 
     .status-msg {
@@ -341,7 +369,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: linear-gradient(160deg, #160828 0%, #2d0b36 100%);
+      background: linear-gradient(160deg, #150724 0%, #2c0a35 100%);
       z-index: 40;
       flex-direction: column;
       overflow-y: auto;
@@ -349,7 +377,7 @@
 
     .user-header {
       width: 100%;
-      padding: 22px 24px;
+      padding: 20px 24px;
       background: rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -361,11 +389,11 @@
     .hey-nihu-title {
       font-size: 28px;
       font-weight: 700;
-      background: linear-gradient(90deg, #ff758c, #ff7eb3, #ffd700, #ff758c);
+      background: linear-gradient(90deg, #ff758c, #ffd700, #ff7eb3, #ff758c);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: shineText 3s linear infinite, slideDownHeader 0.8s ease forwards;
+      animation: shineText 3s linear infinite, slideDownHeader 0.7s ease forwards;
     }
 
     @keyframes shineText {
@@ -373,7 +401,7 @@
     }
 
     @keyframes slideDownHeader {
-      0% { opacity: 0; transform: translateY(-20px); }
+      0% { opacity: 0; transform: translateY(-18px); }
       100% { opacity: 1; transform: translateY(0); }
     }
 
@@ -398,23 +426,148 @@
     }
 
     @keyframes pulseDot {
-      0% { transform: scale(0.9); opacity: 1; }
+      0%, 100% { transform: scale(0.9); opacity: 1; }
       50% { transform: scale(1.4); opacity: 0.5; }
-      100% { transform: scale(0.9); opacity: 1; }
     }
 
-    .user-body-placeholder {
+    /* Sealed Gift/Message Box Section */
+    .message-box-section {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 24px;
-      text-align: center;
-      color: #e9d5ff;
+      padding: 30px 20px;
     }
 
-    /* ================= STAGE 4: ADMIN MAP VIEW ================= */
+    .gift-box-wrapper {
+      position: relative;
+      width: 290px;
+      max-width: 92vw;
+      cursor: pointer;
+      user-select: none;
+      perspective: 900px;
+    }
+
+    /* Box Lid (ঢাকনা) */
+    .box-lid {
+      position: relative;
+      z-index: 4;
+      background: linear-gradient(135deg, #ff2a6d, #d9044b);
+      border: 2px solid rgba(255, 215, 0, 0.65);
+      border-radius: 16px;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+    }
+
+    .box-lid-ribbon {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      background: linear-gradient(180deg, #ffd700, #ff9900);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .lid-label {
+      position: relative;
+      z-index: 2;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .lid-hint {
+      position: relative;
+      z-index: 2;
+      font-size: 12px;
+      color: #ffe5ec;
+      margin-top: 4px;
+    }
+
+    /* Opened Lid State */
+    .gift-box-wrapper.opened .box-lid {
+      transform: rotateX(-125deg) translateY(-18px);
+      opacity: 0.25;
+    }
+
+    /* Box Base / Message Content Area */
+    .box-body {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 22px 20px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.35);
+      transition: all 0.5s ease;
+    }
+
+    .sealed-placeholder {
+      color: #e9d5ff;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .sealed-placeholder span.lock-icon {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .admin-message-content {
+      display: none;
+      animation: msgFadeIn 0.6s ease forwards;
+    }
+
+    .gift-box-wrapper.opened .sealed-placeholder {
+      display: none;
+    }
+
+    .gift-box-wrapper.opened .admin-message-content {
+      display: block;
+    }
+
+    @keyframes msgFadeIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-badge {
+      display: inline-block;
+      font-size: 11px;
+      background: rgba(255, 215, 0, 0.2);
+      color: #ffd700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+    }
+
+    .admin-msg-text {
+      font-size: 17px;
+      line-height: 1.65;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* ================= STAGE 4: ADMIN DASHBOARD ================= */
     #admin-dashboard {
       display: none;
       position: fixed;
@@ -464,65 +617,69 @@
 </head>
 <body>
 
-  <!-- STAGE 1: DELIVERY TRUCK & HEART BALLOON -->
+  <!-- STAGE 1: CONVOY ARRIVES -> BRAKES -> TRUCK LEAVES -> SOLO BALLOON FLOATS -->
   <div id="delivery-stage">
-    <div class="truck-wrapper" id="truck-wrapper">
-      
-      <!-- Heart Balloon tied with Gift Ribbon -->
-      <div class="heart-gift-container" id="heart-container">
-        <div class="giant-heart" id="giant-heart">
-          <svg viewBox="0 0 200 180" width="160" height="145">
-            <defs>
-              <radialGradient id="heartGrad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#ff758f" />
-                <stop offset="55%" stop-color="#ff1e56" />
-                <stop offset="100%" stop-color="#a40633" />
-              </radialGradient>
-            </defs>
-            <path d="M100 172 C100 172 12 115 12 56 C12 25 36 6 62 6 C80 6 94 16 100 30 C106 16 120 6 138 6 C164 6 188 25 188 56 C188 115 100 172 100 172 Z" fill="url(#heartGrad)" />
-            <!-- Glossy Balloon Shine -->
-            <ellipse cx="52" cy="42" rx="14" ry="8" transform="rotate(-30 52 42)" fill="rgba(255,255,255,0.45)" />
-          </svg>
-          <div class="ribbon-cross-v"></div>
-          <div class="ribbon-cross-h"></div>
-          <div class="ribbon-bow">🎀</div>
-        </div>
-
-        <!-- Pullable Ribbon Handle -->
-        <div class="pull-ribbon-area" id="pull-ribbon" onclick="popHeartBalloon()">
-          <div class="ribbon-string"></div>
-          <div class="pull-tag">ফিতা টানুন 🎀</div>
-        </div>
+    <!-- Combined Truck + Mounted Heart Balloon -->
+    <div class="convoy-group" id="convoy-group">
+      <div class="mounted-balloon-slot" id="mounted-balloon">
+        <svg viewBox="0 0 200 180" width="125" height="112">
+          <defs>
+            <radialGradient id="mountedHeartGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff758f" />
+              <stop offset="55%" stop-color="#ff1e56" />
+              <stop offset="100%" stop-color="#a40633" />
+            </radialGradient>
+          </defs>
+          <path d="M100 172 C100 172 12 115 12 56 C12 25 36 6 62 6 C80 6 94 16 100 30 C106 16 120 6 138 6 C164 6 188 25 188 56 C188 115 100 172 100 172 Z" fill="url(#mountedHeartGrad)" />
+          <ellipse cx="52" cy="42" rx="14" ry="8" transform="rotate(-30 52 42)" fill="rgba(255,255,255,0.45)" />
+        </svg>
       </div>
 
-      <!-- Delivery Truck SVG -->
-      <svg class="truck-svg" viewBox="0 0 360 150">
-        <!-- Truck Cargo Bed -->
-        <rect x="20" y="55" width="195" height="60" rx="10" fill="#ff4d6d" />
-        <rect x="28" y="63" width="179" height="44" rx="6" fill="#ff758f" />
-        <text x="117" y="90" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="1">LOVE EXPRESS</text>
-        
-        <!-- Truck Cabin -->
-        <path d="M220 40 L285 40 C295 40 302 46 306 56 L325 82 C330 88 332 95 332 103 L332 115 L220 115 Z" fill="#ffd166" />
-        <!-- Cabin Window -->
-        <path d="M235 50 L280 50 L300 78 L235 78 Z" fill="#1e293b" />
-        <!-- Headlight -->
-        <rect x="324" y="92" width="10" height="12" rx="3" fill="#fff3b0" />
-        <!-- Bumper -->
-        <rect x="14" y="110" width="326" height="10" rx="5" fill="#334155" />
+      <div class="truck-unit" id="truck-unit">
+        <svg class="truck-svg" viewBox="0 0 360 150">
+          <rect x="20" y="55" width="195" height="60" rx="10" fill="#ff4d6d" />
+          <rect x="28" y="63" width="179" height="44" rx="6" fill="#ff758f" />
+          <text x="117" y="90" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="1">LOVE EXPRESS</text>
 
-        <!-- Wheels -->
-        <circle cx="80" cy="122" r="22" fill="#0f172a" />
-        <circle cx="80" cy="122" r="10" fill="#94a3b8" />
-        
-        <circle cx="170" cy="122" r="22" fill="#0f172a" />
-        <circle cx="170" cy="122" r="10" fill="#94a3b8" />
-        
-        <circle cx="285" cy="122" r="22" fill="#0f172a" />
-        <circle cx="285" cy="122" r="10" fill="#94a3b8" />
-      </svg>
-      <div class="road-line"></div>
+          <path d="M220 40 L285 40 C295 40 302 46 306 56 L325 82 C330 88 332 95 332 103 L332 115 L220 115 Z" fill="#ffd166" />
+          <path d="M235 50 L280 50 L300 78 L235 78 Z" fill="#1e293b" />
+          <rect x="324" y="92" width="10" height="12" rx="3" fill="#fff3b0" />
+          <rect x="14" y="110" width="326" height="10" rx="5" fill="#334155" />
 
+          <circle cx="80" cy="122" r="22" fill="#0f172a" />
+          <circle cx="80" cy="122" r="10" fill="#94a3b8" />
+          <circle cx="170" cy="122" r="22" fill="#0f172a" />
+          <circle cx="170" cy="122" r="10" fill="#94a3b8" />
+          <circle cx="285" cy="122" r="22" fill="#0f172a" />
+          <circle cx="285" cy="122" r="10" fill="#94a3b8" />
+        </svg>
+        <div class="road-line"></div>
+      </div>
+    </div>
+
+    <!-- Solo Heart Balloon left behind at center with swaying ribbon -->
+    <div class="solo-balloon-stage" id="solo-balloon-stage">
+      <div class="giant-heart" id="giant-heart">
+        <svg viewBox="0 0 200 180" width="165" height="150">
+          <defs>
+            <radialGradient id="soloHeartGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff758f" />
+              <stop offset="55%" stop-color="#ff1e56" />
+              <stop offset="100%" stop-color="#a40633" />
+            </radialGradient>
+          </defs>
+          <path d="M100 172 C100 172 12 115 12 56 C12 25 36 6 62 6 C80 6 94 16 100 30 C106 16 120 6 138 6 C164 6 188 25 188 56 C188 115 100 172 100 172 Z" fill="url(#soloHeartGrad)" />
+          <ellipse cx="52" cy="42" rx="14" ry="8" transform="rotate(-30 52 42)" fill="rgba(255,255,255,0.45)" />
+        </svg>
+        <div class="ribbon-cross-v"></div>
+        <div class="ribbon-cross-h"></div>
+        <div class="ribbon-bow">🎀</div>
+      </div>
+
+      <div class="pull-ribbon-area" id="pull-ribbon" onclick="popHeartBalloon()">
+        <div class="ribbon-string"></div>
+        <div class="pull-tag">ফিতা টানুন 🎀</div>
+      </div>
     </div>
   </div>
 
@@ -549,20 +706,43 @@
     <div class="status-msg" id="status-msg"></div>
   </div>
 
-  <!-- STAGE 3: USER DASHBOARD -->
+  <!-- STAGE 3: USER DASHBOARD ("Hey NiHu," + Sealed Message Box) -->
   <div id="user-dashboard">
     <header class="user-header">
       <h1 class="hey-nihu-title">Hey NiHu,</h1>
       <div class="live-badge">
         <span class="dot-pulse"></span>
-        <span>Connected</span>
+        <span>Live</span>
       </div>
     </header>
 
-    <div class="user-body-placeholder">
-      <p id="user-location-debug" style="font-size: 13px; opacity: 0.75;">
-        পরবর্তী ধাপে এখানে আপনার পছন্দের কন্টেন্ট যুক্ত করা হবে...
-      </p>
+    <div class="message-box-section">
+      <div class="gift-box-wrapper" id="message-gift-box" onclick="toggleMessageBox()">
+        <!-- Lid (ঢাকনা) -->
+        <div class="box-lid">
+          <div class="box-lid-ribbon"></div>
+          <div class="lid-label">
+            <span>🎁</span>
+            <span>একটি বিশেষ মেসেজ বক্স</span>
+          </div>
+          <div class="lid-hint">ঢাকনা খুলতে এখানে চাপ দিন</div>
+        </div>
+
+        <!-- Box Body -->
+        <div class="box-body">
+          <div class="sealed-placeholder">
+            <span class="lock-icon">🔒</span>
+            বক্সটির ঢাকনা আটকানো আছে।<br />ভেতরের মেসেজ দেখতে উপরে চাপ দিন।
+          </div>
+
+          <div class="admin-message-content">
+            <div class="msg-badge">💌 Admin Message</div>
+            <p class="admin-msg-text" id="admin-written-message">
+              এই মেসেজটি অ্যাডমিন থেকে সেট করা হয়েছে। (পরবর্তী ধাপে ব্যাকএন্ড যুক্ত করলে লাইভ আপডেট হবে)
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -578,37 +758,57 @@
     <div id="admin-map"></div>
   </div>
 
-  <!-- Leaflet Map JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    // ================= CREDENTIALS CONFIG =================
+    // ================= CREDENTIALS & ADMIN MESSAGE CONFIG =================
     const USER_CRED = { id: "nihu", pass: "1234" };
     const ADMIN_CRED = { id: "admin", pass: "admin123" };
+
+    // Admin message shown inside the sealed box (can also be updated via localStorage/backend later)
+    const DEFAULT_ADMIN_MESSAGE = "তোমার জন্য ছোট্ট একটি সারপ্রাইজ মেসেজ! সবসময় ভালো থেকো ও হাসিখুশি থেকো। 💖";
 
     let watchId = null;
     let adminMap = null;
     let userMarker = null;
 
-    // ================= 1. BALLOON BURST & REVEAL LOGIN =================
+    // ================= 1. SEQUENCE: ARRIVE -> BRAKE -> TRUCK LEAVES -> SOLO BALLOON =================
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedMsg = localStorage.getItem("admin_custom_message");
+      document.getElementById("admin-written-message").textContent = savedMsg || DEFAULT_ADMIN_MESSAGE;
+
+      // After brake jolt finishes (~2.55s), truck drives off right and solo balloon appears in place
+      setTimeout(() => {
+        const mountedBalloon = document.getElementById("mounted-balloon");
+        const truckUnit = document.getElementById("truck-unit");
+        const soloBalloon = document.getElementById("solo-balloon-stage");
+
+        if (mountedBalloon) mountedBalloon.style.display = "none";
+        soloBalloon.style.display = "flex";
+        truckUnit.classList.add("truck-depart");
+
+        // Remove convoy container cleanly after truck exits
+        setTimeout(() => {
+          const convoy = document.getElementById("convoy-group");
+          if (convoy) convoy.remove();
+        }, 1250);
+      }, 2550);
+    });
+
+    // ================= 2. BALLOON BURST & REVEAL LOGIN =================
     let isPopped = false;
     function popHeartBalloon() {
       if (isPopped) return;
       isPopped = true;
 
-      const heartContainer = document.getElementById("heart-container");
-      const rect = heartContainer.getBoundingClientRect();
+      const soloStage = document.getElementById("solo-balloon-stage");
+      const rect = soloStage.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
 
-      // Play subtle pop sound via Web Audio API
       playPopSound();
-
-      // Create burst particles
       createBurstParticles(centerX, centerY);
-
-      // Animate heart popping
-      heartContainer.classList.add("burst-pop");
+      soloStage.classList.add("burst-pop");
 
       setTimeout(() => {
         document.getElementById("delivery-stage").style.display = "none";
@@ -662,7 +862,13 @@
       } catch (e) {}
     }
 
-    // ================= 2. LOGIN & ROLE LOGIC =================
+    // ================= 3. SEALED MESSAGE BOX TOGGLE =================
+    function toggleMessageBox() {
+      const box = document.getElementById("message-gift-box");
+      box.classList.toggle("opened");
+    }
+
+    // ================= 4. LOGIN & ROLE LOGIC =================
     function handleLogin(e) {
       e.preventDefault();
       const uid = document.getElementById("username").value.trim().toLowerCase();
@@ -672,18 +878,16 @@
 
       statusMsg.classList.remove("error-msg");
 
-      // Check Admin Login (No Location Access Required)
       if (uid === ADMIN_CRED.id && pass === ADMIN_CRED.pass) {
         statusMsg.textContent = "অ্যাডমিন লগইন সফল হচ্ছে...";
         setTimeout(() => {
           document.getElementById("login-stage").style.display = "none";
           document.getElementById("admin-dashboard").style.display = "flex";
           initAdminMap();
-        }, 500);
+        }, 450);
         return;
       }
 
-      // Check User Login (Mandatory Location Access)
       if (uid === USER_CRED.id && pass === USER_CRED.pass) {
         if (!("geolocation" in navigator)) {
           statusMsg.classList.add("error-msg");
@@ -696,14 +900,12 @@
 
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            // Permission Granted -> Proceed to User Page & Start Live Tracking
             btn.disabled = false;
             document.getElementById("login-stage").style.display = "none";
             document.getElementById("user-dashboard").style.display = "flex";
             startContinuousTracking(position);
           },
           (error) => {
-            // Permission Denied or GPS Off -> Block Login
             btn.disabled = false;
             statusMsg.classList.add("error-msg");
             if (error.code === error.PERMISSION_DENIED) {
@@ -721,12 +923,11 @@
         return;
       }
 
-      // Invalid Credentials
       statusMsg.classList.add("error-msg");
       statusMsg.textContent = "❌ ভুল ইউজার আইডি বা পাসওয়ার্ড!";
     }
 
-    // ================= 3. CONTINUOUS USER TRACKING =================
+    // ================= 5. CONTINUOUS USER TRACKING =================
     function startContinuousTracking(initialPos) {
       sendLocationToBackend(initialPos.coords.latitude, initialPos.coords.longitude);
 
@@ -746,7 +947,6 @@
     }
 
     function sendLocationToBackend(lat, lng) {
-      // Save locally for same-browser testing; next step will connect Firebase / Google Apps Script
       const payload = {
         lat: lat,
         lng: lng,
@@ -755,16 +955,14 @@
       localStorage.setItem("nihu_live_location", JSON.stringify(payload));
     }
 
-    // ================= 4. ADMIN MAP INITIALIZATION =================
+    // ================= 6. ADMIN MAP INITIALIZATION =================
     function initAdminMap() {
-      // Default center (Bangladesh)
       adminMap = L.map("admin-map").setView([23.8103, 90.4125], 7);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(adminMap);
 
-      // Check for location updates every 3 seconds
       checkLiveLocationForAdmin();
       setInterval(checkLiveLocationForAdmin, 3000);
     }
