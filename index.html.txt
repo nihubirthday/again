@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Special Delivery</title>
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0b2e 0%, #3b0d3c 50%, #6b1448 100%);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      position: relative;
+    }
+
+    /* Background floating hearts */
+    .bg-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ================= STAGE 1: TRUCK & HEART DELIVERY ================= */
+    #delivery-stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .truck-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: driveIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes driveIn {
+      0% {
+        transform: translateX(-120vw);
+      }
+      75% {
+        transform: translateX(15px);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* Giant Heart Balloon */
+    .heart-gift-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: -18px;
+      z-index: 5;
+      animation: floatHeart 2.5s ease-in-out infinite;
+    }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    .giant-heart {
+      width: 160px;
+      height: 145px;
+      position: relative;
+      filter: drop-shadow(0 15px 25px rgba(255, 42, 109, 0.6));
+      transition: transform 0.2s ease;
+    }
+
+    /* Gift Ribbon Bow on Heart */
+    .ribbon-cross-v {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 118px;
+      background: linear-gradient(90deg, #ffd700, #ffae00, #ffd700);
+      border-radius: 4px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ribbon-cross-h {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      width: 132px;
+      height: 16px;
+      background: linear-gradient(180deg, #ffd700, #ffae00, #ffd700);
+      border-radius: 4px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ribbon-bow {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 34px;
+      z-index: 3;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+      pointer-events: none;
+    }
+
+    /* Pullable Ribbon String */
+    .pull-ribbon-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      margin-top: -10px;
+      z-index: 15;
+    }
+
+    .ribbon-string {
+      width: 5px;
+      height: 65px;
+      background: repeating-linear-gradient(
+        45deg,
+        #ffd700,
+        #ffd700 6px,
+        #ff8c00 6px,
+        #ff8c00 12px
+      );
+      border-radius: 3px;
+      transition: height 0.25s ease;
+    }
+
+    .pull-tag {
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      color: #2b071e;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 25px;
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5);
+      animation: pulseTag 1.3s infinite;
+      border: 2px solid #fff;
+      text-align: center;
+    }
+
+    .pull-ribbon-area:hover .ribbon-string,
+    .pull-ribbon-area:active .ribbon-string {
+      height: 95px;
+    }
+
+    @keyframes pulseTag {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Truck SVG Styling */
+    .truck-svg {
+      width: 280px;
+      height: auto;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+    }
+
+    .road-line {
+      width: 320px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      margin-top: -6px;
+    }
+
+    /* Balloon Burst Animation */
+    .burst-pop {
+      animation: popOut 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards !important;
+    }
+
+    @keyframes popOut {
+      0% { transform: scale(1); opacity: 1; }
+      40% { transform: scale(1.38); opacity: 0.9; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* ================= STAGE 2: LOGIN CARD ================= */
+    #login-stage {
+      display: none;
+      position: relative;
+      z-index: 20;
+      width: 90%;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 24px;
+      padding: 34px 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .login-appear {
+      display: block !important;
+      animation: cardReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cardReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) translateY(40px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .login-icon {
+      font-size: 42px;
+      margin-bottom: 8px;
+      animation: bounceSlow 2s infinite;
+    }
+
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    #login-stage h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #ff85a2, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #login-stage p.subtitle {
+      font-size: 13px;
+      color: #e0c3fc;
+      margin-bottom: 22px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: #f3d9fa;
+      padding-left: 4px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .input-group input:focus {
+      border-color: #ff4d8d;
+      box-shadow: 0 0 12px rgba(255, 77, 141, 0.4);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff2a6d, #ff758c);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 42, 109, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(255, 42, 109, 0.6);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      min-height: 20px;
+      color: #ffd166;
+      line-height: 1.4;
+    }
+
+    .error-msg {
+      color: #ff6b6b !important;
+    }
+
+    /* ================= STAGE 3: USER VIEW ("Hey NiHu,") ================= */
+    #user-dashboard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #160828 0%, #2d0b36 100%);
+      z-index: 40;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .user-header {
+      width: 100%;
+      padding: 22px 24px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hey-nihu-title {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ff758c, #ff7eb3, #ffd700, #ff758c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 3s linear infinite, slideDownHeader 0.8s ease forwards;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(0.9); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+
+    .user-body-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #e9d5ff;
+    }
+
+    /* ================= STAGE 4: ADMIN MAP VIEW ================= */
+    #admin-dashboard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 40;
+      flex-direction: column;
+    }
+
+    .admin-header {
+      padding: 14px 20px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .admin-header h3 {
+      font-size: 18px;
+      color: #f8fafc;
+    }
+
+    .admin-info {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .logout-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #admin-map {
+      flex: 1;
+      width: 100%;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STAGE 1: DELIVERY TRUCK & HEART BALLOON -->
+  <div id="delivery-stage">
+    <div class="truck-wrapper" id="truck-wrapper">
+      
+      <!-- Heart Balloon tied with Gift Ribbon -->
+      <div class="heart-gift-container" id="heart-container">
+        <div class="giant-heart" id="giant-heart">
+          <svg viewBox="0 0 200 180" width="160" height="145">
+            <defs>
+              <radialGradient id="heartGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ff758f" />
+                <stop offset="55%" stop-color="#ff1e56" />
+                <stop offset="100%" stop-color="#a40633" />
+              </radialGradient>
+            </defs>
+            <path d="M100 172 C100 172 12 115 12 56 C12 25 36 6 62 6 C80 6 94 16 100 30 C106 16 120 6 138 6 C164 6 188 25 188 56 C188 115 100 172 100 172 Z" fill="url(#heartGrad)" />
+            <!-- Glossy Balloon Shine -->
+            <ellipse cx="52" cy="42" rx="14" ry="8" transform="rotate(-30 52 42)" fill="rgba(255,255,255,0.45)" />
+          </svg>
+          <div class="ribbon-cross-v"></div>
+          <div class="ribbon-cross-h"></div>
+          <div class="ribbon-bow">🎀</div>
+        </div>
+
+        <!-- Pullable Ribbon Handle -->
+        <div class="pull-ribbon-area" id="pull-ribbon" onclick="popHeartBalloon()">
+          <div class="ribbon-string"></div>
+          <div class="pull-tag">ফিতা টানুন 🎀</div>
+        </div>
+      </div>
+
+      <!-- Delivery Truck SVG -->
+      <svg class="truck-svg" viewBox="0 0 360 150">
+        <!-- Truck Cargo Bed -->
+        <rect x="20" y="55" width="195" height="60" rx="10" fill="#ff4d6d" />
+        <rect x="28" y="63" width="179" height="44" rx="6" fill="#ff758f" />
+        <text x="117" y="90" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="1">LOVE EXPRESS</text>
+        
+        <!-- Truck Cabin -->
+        <path d="M220 40 L285 40 C295 40 302 46 306 56 L325 82 C330 88 332 95 332 103 L332 115 L220 115 Z" fill="#ffd166" />
+        <!-- Cabin Window -->
+        <path d="M235 50 L280 50 L300 78 L235 78 Z" fill="#1e293b" />
+        <!-- Headlight -->
+        <rect x="324" y="92" width="10" height="12" rx="3" fill="#fff3b0" />
+        <!-- Bumper -->
+        <rect x="14" y="110" width="326" height="10" rx="5" fill="#334155" />
+
+        <!-- Wheels -->
+        <circle cx="80" cy="122" r="22" fill="#0f172a" />
+        <circle cx="80" cy="122" r="10" fill="#94a3b8" />
+        
+        <circle cx="170" cy="122" r="22" fill="#0f172a" />
+        <circle cx="170" cy="122" r="10" fill="#94a3b8" />
+        
+        <circle cx="285" cy="122" r="22" fill="#0f172a" />
+        <circle cx="285" cy="122" r="10" fill="#94a3b8" />
+      </svg>
+      <div class="road-line"></div>
+
+    </div>
+  </div>
+
+  <!-- STAGE 2: LOGIN FORM -->
+  <div id="login-stage">
+    <div class="login-icon">💝</div>
+    <h2>Welcome</h2>
+    <p class="subtitle">প্রবেশ করতে আপনার আইডি ও পাসওয়ার্ড দিন</p>
+
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="input-group">
+        <label for="username">ইউজার আইডি (User ID)</label>
+        <input type="text" id="username" placeholder="আপনার আইডি লিখুন" required autocomplete="off" />
+      </div>
+
+      <div class="input-group">
+        <label for="password">পাসওয়ার্ড (Password)</label>
+        <input type="password" id="password" placeholder="পাসওয়ার্ড দিন" required />
+      </div>
+
+      <button type="submit" class="login-btn" id="login-btn">লগইন করুন</button>
+    </form>
+
+    <div class="status-msg" id="status-msg"></div>
+  </div>
+
+  <!-- STAGE 3: USER DASHBOARD -->
+  <div id="user-dashboard">
+    <header class="user-header">
+      <h1 class="hey-nihu-title">Hey NiHu,</h1>
+      <div class="live-badge">
+        <span class="dot-pulse"></span>
+        <span>Connected</span>
+      </div>
+    </header>
+
+    <div class="user-body-placeholder">
+      <p id="user-location-debug" style="font-size: 13px; opacity: 0.75;">
+        পরবর্তী ধাপে এখানে আপনার পছন্দের কন্টেন্ট যুক্ত করা হবে...
+      </p>
+    </div>
+  </div>
+
+  <!-- STAGE 4: ADMIN DASHBOARD (MAP) -->
+  <div id="admin-dashboard">
+    <div class="admin-header">
+      <div>
+        <h3>📍 Admin Live Tracker</h3>
+        <div class="admin-info" id="admin-status-text">ইউজারের লাইভ লোকেশনের জন্য অপেক্ষা করছে...</div>
+      </div>
+      <button class="logout-btn" onclick="location.reload()">লগআউট</button>
+    </div>
+    <div id="admin-map"></div>
+  </div>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // ================= CREDENTIALS CONFIG =================
+    const USER_CRED = { id: "nihu", pass: "1234" };
+    const ADMIN_CRED = { id: "admin", pass: "admin123" };
+
+    let watchId = null;
+    let adminMap = null;
+    let userMarker = null;
+
+    // ================= 1. BALLOON BURST & REVEAL LOGIN =================
+    let isPopped = false;
+    function popHeartBalloon() {
+      if (isPopped) return;
+      isPopped = true;
+
+      const heartContainer = document.getElementById("heart-container");
+      const rect = heartContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      // Play subtle pop sound via Web Audio API
+      playPopSound();
+
+      // Create burst particles
+      createBurstParticles(centerX, centerY);
+
+      // Animate heart popping
+      heartContainer.classList.add("burst-pop");
+
+      setTimeout(() => {
+        document.getElementById("delivery-stage").style.display = "none";
+        const loginStage = document.getElementById("login-stage");
+        loginStage.classList.add("login-appear");
+      }, 420);
+    }
+
+    function createBurstParticles(x, y) {
+      const colors = ["#ff2a6d", "#ffd700", "#ff758f", "#ffffff", "#ff9e00"];
+      for (let i = 0; i < 36; i++) {
+        const particle = document.createElement("div");
+        particle.className = "confetti-piece";
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+        particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        document.body.appendChild(particle);
+
+        const angle = (Math.PI * 2 * i) / 36;
+        const velocity = 80 + Math.random() * 140;
+        const dx = Math.cos(angle) * velocity;
+        const dy = Math.sin(angle) * velocity;
+
+        particle.animate(
+          [
+            { transform: "translate(0, 0) scale(1)", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0 }
+          ],
+          {
+            duration: 650 + Math.random() * 300,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+          }
+        ).onfinish = () => particle.remove();
+      }
+    }
+
+    function playPopSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    // ================= 2. LOGIN & ROLE LOGIC =================
+    function handleLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById("username").value.trim().toLowerCase();
+      const pass = document.getElementById("password").value.trim();
+      const statusMsg = document.getElementById("status-msg");
+      const btn = document.getElementById("login-btn");
+
+      statusMsg.classList.remove("error-msg");
+
+      // Check Admin Login (No Location Access Required)
+      if (uid === ADMIN_CRED.id && pass === ADMIN_CRED.pass) {
+        statusMsg.textContent = "অ্যাডমিন লগইন সফল হচ্ছে...";
+        setTimeout(() => {
+          document.getElementById("login-stage").style.display = "none";
+          document.getElementById("admin-dashboard").style.display = "flex";
+          initAdminMap();
+        }, 500);
+        return;
+      }
+
+      // Check User Login (Mandatory Location Access)
+      if (uid === USER_CRED.id && pass === USER_CRED.pass) {
+        if (!("geolocation" in navigator)) {
+          statusMsg.classList.add("error-msg");
+          statusMsg.textContent = "আপনার ব্রাউজারে লোকেশন সাপোর্ট নেই।";
+          return;
+        }
+
+        btn.disabled = true;
+        statusMsg.textContent = "লোকেশন পারমিশন যাচাই করা হচ্ছে... অনুগ্রহ করে Allow দিন।";
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            // Permission Granted -> Proceed to User Page & Start Live Tracking
+            btn.disabled = false;
+            document.getElementById("login-stage").style.display = "none";
+            document.getElementById("user-dashboard").style.display = "flex";
+            startContinuousTracking(position);
+          },
+          (error) => {
+            // Permission Denied or GPS Off -> Block Login
+            btn.disabled = false;
+            statusMsg.classList.add("error-msg");
+            if (error.code === error.PERMISSION_DENIED) {
+              statusMsg.textContent = "❌ লোকেশন এক্সেস ছাড়া লগইন সম্ভব নয়! ব্রাউজার সেটিংস থেকে Location Allow করে আবার চেষ্টা করুন।";
+            } else {
+              statusMsg.textContent = "❌ ফোনের GPS / Location চালু করে আবার লগইন করুন।";
+            }
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+          }
+        );
+        return;
+      }
+
+      // Invalid Credentials
+      statusMsg.classList.add("error-msg");
+      statusMsg.textContent = "❌ ভুল ইউজার আইডি বা পাসওয়ার্ড!";
+    }
+
+    // ================= 3. CONTINUOUS USER TRACKING =================
+    function startContinuousTracking(initialPos) {
+      sendLocationToBackend(initialPos.coords.latitude, initialPos.coords.longitude);
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          sendLocationToBackend(pos.coords.latitude, pos.coords.longitude);
+        },
+        (err) => {
+          console.warn("Tracking paused:", err.message);
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 15000
+        }
+      );
+    }
+
+    function sendLocationToBackend(lat, lng) {
+      // Save locally for same-browser testing; next step will connect Firebase / Google Apps Script
+      const payload = {
+        lat: lat,
+        lng: lng,
+        updatedAt: new Date().toLocaleTimeString()
+      };
+      localStorage.setItem("nihu_live_location", JSON.stringify(payload));
+    }
+
+    // ================= 4. ADMIN MAP INITIALIZATION =================
+    function initAdminMap() {
+      // Default center (Bangladesh)
+      adminMap = L.map("admin-map").setView([23.8103, 90.4125], 7);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(adminMap);
+
+      // Check for location updates every 3 seconds
+      checkLiveLocationForAdmin();
+      setInterval(checkLiveLocationForAdmin, 3000);
+    }
+
+    function checkLiveLocationForAdmin() {
+      const saved = localStorage.getItem("nihu_live_location");
+      if (!saved) return;
+
+      const data = JSON.parse(saved);
+      document.getElementById("admin-status-text").textContent =
+        `সর্বশেষ আপডেট: ${data.updatedAt} (Lat: ${data.lat.toFixed(5)}, Lng: ${data.lng.toFixed(5)})`;
+
+      if (!userMarker) {
+        userMarker = L.marker([data.lat, data.lng])
+          .addTo(adminMap)
+          .bindPopup(`<b>NiHu</b><br>আপডেট: ${data.updatedAt}`)
+          .openPopup();
+        adminMap.setView([data.lat, data.lng], 16);
+      } else {
+        userMarker
+          .setLatLng([data.lat, data.lng])
+          .setPopupContent(`<b>NiHu</b><br>আপডেট: ${data.updatedAt}`);
+      }
+    }
+  </script>
+</body>
+</html>
